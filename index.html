@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeSpend — Daily Budget Engine for Android</title>
+  <meta name="description" content="SafeSpend (fiffy.com.app) is a 100% on-device personal budgeting Android app built with Kotlin & Jetpack Compose by Harsh Raj." />
+  <meta property="og:title" content="SafeSpend — Daily Budget Engine for Android" />
+  <meta property="og:description" content="Auto-tracks Indian bank SMS & UPI notifications 100% on-device and calculates your safe daily budget in real time." />
+  <meta property="og:image" content="./assets/images/logo.png" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="./assets/images/logo.png" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN & Custom Theme Config -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./assets/js/tailwind-config.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+</head>
+<body class="font-sans selection:bg-gold/20 selection:text-ink">
+
+  <!-- Reusable SVG Gradient Definition (Hidden) -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="safeSpendGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#E3BE59" />
+        <stop offset="52%" stop-color="#C89B2B" />
+        <stop offset="100%" stop-color="#966F17" />
+      </linearGradient>
+      <linearGradient id="safeSpendGoldFold" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#966F17" />
+        <stop offset="100%" stop-color="#DFB74E" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Top Gold Scroll-Progress Hairline -->
+  <div id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- ==================== 1. GLASSMORPHIC STICKY NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 border-b border-hairline bg-paper/80 backdrop-blur-xl dark:bg-vault/80">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <!-- Brand Logo + Two-Tone Wordmark -->
+      <a href="#" class="flex items-center gap-3 group">
+        <svg class="h-10 w-10 shrink-0 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 100 108" fill="none" aria-label="SafeSpend Shield Logo">
+          <path class="logo-ink-fill" d="M50 6C42 13 27 18 15 19V42C15 51 20 57 31 61L52 68C58 70 60 74 58 78C56 81 51 82 45 80L31 74L28 81L44 87C55 91 65 86 67 77C69 68 63 61 54 58L33 51C26 49 23 45 23 39V26C33 25 43 21 50 15C57 21 67 25 77 26V42L85 45V19C73 18 58 13 50 6Z" />
+          <path class="logo-ink-fill" d="M51 31C42 31 36 36 36 42C36 46 39 50 45 52L48 45C45 44 44 42 44 41C44 39 47 38 51 38C56 38 66 42 75 46V38C66 34 57 31 51 31Z" />
+          <path fill="url(#safeSpendGoldGrad)" d="M47 31C39 31 34 37 35 44C36 50 42 54 51 57L69 63C74 65 76 69 75 74C73 82 61 91 50 96C39 91 28 82 25 72L16 68C20 84 35 97 50 104C65 97 81 84 84 68C86 60 80 54 71 51L52 44C47 42 44 40 44 38C44 36 46 34 49 34C49 33 48 31 47 31Z" />
+          <path fill="url(#safeSpendGoldFold)" opacity="0.6" d="M51 57L69 63C74 65 76 69 75 74C74 77 72 79 70 81C74 75 73 70 67 68L49 61L51 57Z" />
+        </svg>
+        <div class="flex flex-col">
+          <span class="text-lg font-extrabold leading-none tracking-tight">
+            <span class="text-ink">Safe</span><span class="text-brand-gold">Spend</span>
+          </span>
+          <span class="mt-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-muted">Daily Budget Engine</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden items-center gap-7 text-sm font-medium text-muted md:flex">
+        <a href="#features" class="transition-colors hover:text-ink">Features</a>
+        <a href="#pipeline" class="transition-colors hover:text-ink">Pipeline</a>
+        <a href="#playground" class="transition-colors hover:text-ink">Live Engine</a>
+        <a href="#playground" onclick="switchPgTab(3)" class="transition-colors hover:text-ink">Screens</a>
+        <a href="#download" class="transition-colors hover:text-ink">Download</a>
+      </nav>
+
+      <!-- Right Controls: Theme Toggle + Download CTA -->
+      <div class="flex items-center gap-2.5">
+        <button id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Toggle Light and Obsidian Vault Dark Mode" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-white/80 text-ink transition hover:border-gold dark:bg-charcoal">
+          <svg id="iconMoon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" class="hidden h-4 w-4 text-gold-luminous" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+
+        <button type="button" onclick="openDownloadModal()" class="btn-shimmer inline-flex items-center gap-2 rounded-full bg-obsidian px-4 py-2 text-xs font-semibold text-warmwhite shadow-sm transition hover:opacity-95 active:scale-[0.98] dark:bg-gold dark:text-obsidian sm:px-5 sm:py-2.5 sm:text-sm">
+          <svg class="h-3.5 w-3.5 text-gold-light dark:text-obsidian" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Download APK</span>
+        </button>
+
+        <button id="mobileMenuBtn" type="button" aria-label="Toggle Navigation" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-white/80 text-ink dark:bg-charcoal md:hidden">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobileMenu" class="hidden border-t border-hairline bg-paper/95 px-4 py-3 backdrop-blur-xl dark:bg-vault/95 md:hidden">
+      <div class="flex flex-col space-y-1 text-sm font-medium text-muted">
+        <a href="#features" onclick="closeMobileMenu()" class="rounded-lg px-3 py-2 hover:bg-gold-tint hover:text-ink">Features</a>
+        <a href="#pipeline" onclick="closeMobileMenu()" class="rounded-lg px-3 py-2 hover:bg-gold-tint hover:text-ink">Pipeline</a>
+        <a href="#playground" onclick="closeMobileMenu()" class="rounded-lg px-3 py-2 hover:bg-gold-tint hover:text-ink">Live Engine</a>
+        <a href="#playground" onclick="closeMobileMenu(); switchPgTab(3);" class="rounded-lg px-3 py-2 hover:bg-gold-tint hover:text-ink">Screens</a>
+        <a href="#download" onclick="closeMobileMenu()" class="rounded-lg px-3 py-2 hover:bg-gold-tint hover:text-ink">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section id="heroSection" class="relative overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-28 lg:pt-20 lg:pb-32">
+      <div class="hero-grid pointer-events-none absolute inset-0 -z-20"></div>
+      <div class="gold-aura pointer-events-none absolute -top-20 right-1/4 -z-10 h-[440px] w-[440px] rounded-full blur-3xl"></div>
+
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
+
+          <!-- Left Column: Editorial Copy & CTAs -->
+          <div class="lg:col-span-6">
+            <div class="reveal inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold-tint px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-gold">
+              <span class="h-1.5 w-1.5 rounded-full bg-gold"></span>
+              <span>DAILY BUDGET ENGINE · ANDROID 8.0+</span>
+            </div>
+
+            <h1 class="reveal mt-6 text-4xl font-extrabold leading-[1.06] tracking-[-0.035em] text-ink sm:text-5xl lg:text-[3.5rem]" style="transition-delay: 60ms;">
+              Know exactly what’s <span class="text-gold-gradient">safe to spend</span> today.
+            </h1>
+
+            <p class="reveal mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg" style="transition-delay: 120ms;">
+              SafeSpend auto-tracks Indian bank SMS &amp; UPI notifications 100% on-device—with zero cloud spying—filtering OTPs and spam, merging duplicate alerts, and recalculating your safe daily budget in real time.
+            </p>
+
+            <div class="reveal mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" style="transition-delay: 180ms;">
+              <button type="button" onclick="openDownloadModal()" class="btn-shimmer inline-flex items-center justify-center gap-2.5 rounded-full bg-obsidian px-7 py-3.5 text-sm font-semibold text-warmwhite shadow-lg transition hover:-translate-y-0.5 dark:bg-gold dark:text-obsidian">
+                <svg class="h-4 w-4 text-gold-light dark:text-obsidian" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M17.523 15.341a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7m-11.046 0a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7m11.405-6.02 1.96-3.395a.41.41 0 0 0-.15-.56.41.41 0 0 0-.56.15l-1.985 3.438A12.15 12.15 0 0 0 12 7.83c-1.84 0-3.578.404-5.147 1.124L4.868 5.516a.41.41 0 0 0-.56-.15.41.41 0 0 0-.15.56l1.96 3.395C2.85 11.106.7 14.374.4 18.25h23.2c-.3-3.876-2.45-7.144-5.718-8.929Z"/>
+                </svg>
+                <span>Download APK (<span data-apk-version>v1.0.0</span> · <span data-apk-size>48 MB</span>)</span>
+              </button>
+
+              <a href="#playground" class="inline-flex items-center justify-center gap-2 rounded-full border border-hairline bg-white px-7 py-3.5 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-gold dark:bg-charcoal">
+                <span>Try Live Engine</span>
+                <svg class="h-4 w-4 text-brand-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+            </div>
+
+            <!-- Compact Trust Strip -->
+            <div class="reveal mt-9 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline pt-6 text-xs font-medium text-muted" style="transition-delay: 240ms;">
+              <span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-sage"></span>100% On-Device</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-gold"></span>41/41 Unit Tests</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-gold"></span>AES-256-GCM Backup</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-sage"></span>Zero Ads</span>
+            </div>
+          </div>
+
+          <!-- Right Column: 3D-Tilt Obsidian & Gold Phone + 3 Floating Notification Cards -->
+          <div class="relative flex flex-col items-center lg:col-span-6">
+            <!-- Floating Card A -->
+            <div class="float-card-1 surface-card pointer-events-none absolute -left-3 top-6 z-20 hidden items-center gap-2.5 rounded-2xl px-3.5 py-2.5 shadow-xl xl:flex">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gold-tint text-brand-gold">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <div>
+                <p class="text-[11px] font-bold text-ink">Smart Merge</p>
+                <p class="font-mono text-[10px] text-muted">GPay + HDFC SMS</p>
+              </div>
+            </div>
+
+            <!-- Floating Card B -->
+            <div class="float-card-2 surface-card pointer-events-none absolute -right-4 top-36 z-20 hidden items-center gap-2.5 rounded-2xl px-3.5 py-2.5 shadow-xl xl:flex">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-terracotta/15 text-terracotta">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/></svg>
+              </span>
+              <div>
+                <p class="text-[11px] font-bold text-ink">Blocked</p>
+                <p class="font-mono text-[10px] text-muted">OTP &amp; Promo Spam</p>
+              </div>
+            </div>
+
+            <!-- Floating Card C -->
+            <div class="float-card-3 surface-card pointer-events-none absolute -left-4 bottom-16 z-20 hidden items-center gap-2.5 rounded-2xl px-3.5 py-2.5 shadow-xl xl:flex">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-sage/15 text-sage">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
+              </span>
+              <div>
+                <p class="text-[11px] font-bold text-ink">Recurring Bill Detected</p>
+                <p class="font-mono text-[10px] text-muted">Netflix · ₹649</p>
+              </div>
+            </div>
+
+            <!-- 3D Phone Mockup -->
+            <div id="phoneStage" class="phone-stage reveal w-full max-w-[332px]">
+              <div id="phoneCard" class="phone-card rounded-[2.6rem] border-[6px] border-obsidian bg-white p-4 shadow-2xl dark:border-[#2A2925] dark:bg-charcoal">
+                <!-- Status Bar -->
+                <div class="mb-3 flex items-center justify-between px-2 text-[10px] font-semibold text-muted">
+                  <span class="font-mono">9:41</span>
+                  <div class="h-3 w-3 rounded-full bg-obsidian dark:bg-warmwhite/20"></div>
+                  <span class="font-mono">5G · 96%</span>
+                </div>
+
+                <!-- Phone App Header -->
+                <div class="flex items-center justify-between px-1">
+                  <div class="flex items-center gap-2">
+                    <svg class="h-6 w-6" viewBox="0 0 100 108" fill="none" aria-hidden="true">
+                      <path class="logo-ink-fill" d="M50 6C42 13 27 18 15 19V42C15 51 20 57 31 61L52 68C58 70 60 74 58 78C56 81 51 82 45 80L31 74L28 81L44 87C55 91 65 86 67 77C69 68 63 61 54 58L33 51C26 49 23 45 23 39V26C33 25 43 21 50 15C57 21 67 25 77 26V42L85 45V19C73 18 58 13 50 6Z" />
+                      <path fill="url(#safeSpendGoldGrad)" d="M47 31C39 31 34 37 35 44C36 50 42 54 51 57L69 63C74 65 76 69 75 74C73 82 61 91 50 96C39 91 28 82 25 72L16 68C20 84 35 97 50 104C65 97 81 84 84 68C86 60 80 54 71 51L52 44C47 42 44 40 44 38C44 36 46 34 49 34C49 33 48 31 47 31Z" />
+                    </svg>
+                    <span class="text-sm font-extrabold tracking-tight"><span class="text-ink">Safe</span><span class="text-brand-gold">Spend</span></span>
+                  </div>
+                  <span class="inline-flex items-center gap-1 rounded-full bg-sage/15 px-2.5 py-0.5 text-[10px] font-bold text-sage">
+                    <span class="h-1.5 w-1.5 rounded-full bg-sage"></span>SAFE
+                  </span>
+                </div>
+
+                <!-- Animated Circular SVG Gauge -->
+                <div class="relative mx-auto my-3.5 flex h-44 w-44 items-center justify-center">
+                  <svg class="h-full w-full -rotate-90" viewBox="0 0 180 180" aria-hidden="true">
+                    <circle cx="90" cy="90" r="72" fill="none" stroke="currentColor" class="text-obsidian/10 dark:text-warmwhite/10" stroke-width="11" />
+                    <circle id="heroGaugeRing" class="gauge-ring" cx="90" cy="90" r="72" fill="none" stroke="url(#safeSpendGoldGrad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="452.39" stroke-dashoffset="452.39" />
+                  </svg>
+                  <div class="absolute text-center">
+                    <p class="text-[9px] font-semibold uppercase tracking-[0.16em] text-muted">Safe Today</p>
+                    <p id="heroSafeCounter" class="mt-0.5 font-mono text-3xl font-bold tracking-tight text-ink">₹0</p>
+                    <p class="mt-0.5 font-mono text-[10px] font-semibold text-brand-gold">77% remaining</p>
+                  </div>
+                </div>
+
+                <!-- Daily Limit / Spent Today / Tomorrow -->
+                <div class="surface-subtle grid grid-cols-3 rounded-2xl p-2.5 text-center">
+                  <div>
+                    <p class="text-[9px] font-semibold uppercase text-muted">Limit</p>
+                    <p class="mt-0.5 font-mono text-xs font-bold text-ink">₹1,850</p>
+                  </div>
+                  <div class="border-x border-hairline">
+                    <p class="text-[9px] font-semibold uppercase text-muted">Spent</p>
+                    <p class="mt-0.5 font-mono text-xs font-bold text-ink">₹430</p>
+                  </div>
+                  <div>
+                    <p class="text-[9px] font-semibold uppercase text-muted">Tomorrow</p>
+                    <p class="mt-0.5 font-mono text-xs font-bold text-sage">₹1,510</p>
+                  </div>
+                </div>
+
+                <!-- Weekend Pot Badge -->
+                <div class="mt-3 flex items-center justify-between rounded-xl border border-gold/25 bg-gold-tint px-3 py-2 text-[11px]">
+                  <span class="font-semibold text-ink">Weekend Pot (1.35×)</span>
+                  <span class="font-mono font-bold text-brand-gold">₹4,120</span>
+                </div>
+
+                <!-- Live Auto-Logged Transactions -->
+                <div class="mt-3 space-y-1.5 text-[11px]">
+                  <div class="surface-subtle flex items-center justify-between rounded-xl px-3 py-2">
+                    <div>
+                      <p class="font-semibold text-ink">Starbucks Indiranagar</p>
+                      <p class="font-mono text-[9px] text-muted">Merged · GPay + HDFC</p>
+                    </div>
+                    <span class="font-mono font-bold text-ink">-₹250</span>
+                  </div>
+                  <div class="surface-subtle flex items-center justify-between rounded-xl px-3 py-2">
+                    <div>
+                      <p class="font-semibold text-ink">Zepto Groceries</p>
+                      <p class="font-mono text-[9px] text-muted">Auto · UPI Ref 4298…</p>
+                    </div>
+                    <span class="font-mono font-bold text-ink">-₹180</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. DUAL-ROW INFINITE MARQUEE ==================== -->
+    <section class="border-y border-hairline bg-parchment/60 py-7 dark:bg-charcoal/50">
+      <p class="mb-4 text-center font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
+        On-Device Parsers for 11 Major Indian Banks &amp; 11 UPI / Payment Apps
+      </p>
+      <div class="marquee-mask space-y-2.5 overflow-hidden">
+        <div class="marquee-left flex items-center gap-2.5">
+          <div id="bankMarquee1" class="flex items-center gap-2.5 pr-2.5"></div>
+          <div id="bankMarquee2" class="flex items-center gap-2.5 pr-2.5" aria-hidden="true"></div>
+        </div>
+        <div class="marquee-right flex items-center gap-2.5">
+          <div id="upiMarquee1" class="flex items-center gap-2.5 pr-2.5"></div>
+          <div id="upiMarquee2" class="flex items-center gap-2.5 pr-2.5" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. KEY METRICS STRIP ==================== -->
+    <section class="py-14 sm:py-16">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div class="surface-card rounded-2xl p-6 text-center">
+            <p class="font-mono text-3xl font-extrabold text-brand-gold"><span class="count-up" data-target="16">0</span>+</p>
+            <p class="mt-1 text-xs font-medium text-muted">Banks &amp; UPI Apps</p>
+          </div>
+          <div class="surface-card rounded-2xl p-6 text-center">
+            <p class="font-mono text-3xl font-extrabold text-ink"><span class="count-up" data-target="41">0</span></p>
+            <p class="mt-1 text-xs font-medium text-muted">Verified Unit Tests</p>
+          </div>
+          <div class="surface-card rounded-2xl p-6 text-center">
+            <p class="font-mono text-3xl font-extrabold text-sage"><span class="count-up" data-target="0">0</span> KB</p>
+            <p class="mt-1 text-xs font-medium text-muted">Cloud Spend Tracking</p>
+          </div>
+          <div class="surface-card rounded-2xl p-6 text-center">
+            <p class="font-mono text-3xl font-extrabold text-ink"><span class="count-up" data-target="256">0</span>-bit</p>
+            <p class="mt-1 text-xs font-medium text-muted">AES-GCM Encrypted Export</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. INTERACTIVE 5-STAGE ON-DEVICE PIPELINE ==================== -->
+    <section id="pipeline" class="border-t border-hairline py-20 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal mx-auto max-w-2xl text-center">
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-gold">Architecture</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            5-Stage On-Device Pipeline
+          </h2>
+          <p class="mt-2.5 text-sm text-muted sm:text-base">
+            Click any stage to inspect the exact Android Kotlin component powering it.
+          </p>
+        </div>
+
+        <div class="reveal relative mt-12">
+          <!-- Animated Gold Connector Line (Desktop) -->
+          <div class="pointer-events-none absolute left-8 right-8 top-1/2 hidden h-[2px] -translate-y-1/2 overflow-hidden bg-obsidian/10 dark:bg-warmwhite/10 lg:block">
+            <div class="pipe-light"></div>
+          </div>
+
+          <div class="relative z-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <button type="button" onclick="selectPipeStage(0)" id="pipeBtn0" class="pipe-btn surface-card rounded-2xl p-4 text-left ring-2 ring-gold">
+              <span class="font-mono text-[11px] font-bold text-brand-gold">01</span>
+              <h3 class="mt-1.5 text-sm font-bold text-ink">SMS &amp; UPI Alert</h3>
+              <p class="mt-1 text-[11px] text-muted">Local ingestion</p>
+            </button>
+            <button type="button" onclick="selectPipeStage(1)" id="pipeBtn1" class="pipe-btn surface-card rounded-2xl p-4 text-left hover:border-gold">
+              <span class="font-mono text-[11px] font-bold text-brand-gold">02</span>
+              <h3 class="mt-1.5 text-sm font-bold text-ink">NotificationFilter</h3>
+              <p class="mt-1 text-[11px] text-muted">Spam &amp; OTP drop</p>
+            </button>
+            <button type="button" onclick="selectPipeStage(2)" id="pipeBtn2" class="pipe-btn surface-card rounded-2xl p-4 text-left hover:border-gold">
+              <span class="font-mono text-[11px] font-bold text-brand-gold">03</span>
+              <h3 class="mt-1.5 text-sm font-bold text-ink">BankParsers</h3>
+              <p class="mt-1 text-[11px] text-muted">Paise extraction</p>
+            </button>
+            <button type="button" onclick="selectPipeStage(3)" id="pipeBtn3" class="pipe-btn surface-card rounded-2xl p-4 text-left hover:border-gold">
+              <span class="font-mono text-[11px] font-bold text-brand-gold">04</span>
+              <h3 class="mt-1.5 text-sm font-bold text-ink">TransactionMerger</h3>
+              <p class="mt-1 text-[11px] text-muted">Mutex dedupe</p>
+            </button>
+            <button type="button" onclick="selectPipeStage(4)" id="pipeBtn4" class="pipe-btn surface-card rounded-2xl p-4 text-left hover:border-gold">
+              <span class="font-mono text-[11px] font-bold text-brand-gold">05</span>
+              <h3 class="mt-1.5 text-sm font-bold text-ink">BudgetEngine</h3>
+              <p class="mt-1 text-[11px] text-muted">Live safe limit</p>
+            </button>
+          </div>
+
+          <!-- Pipeline Detail Panel -->
+          <div class="surface-card mt-6 rounded-2xl p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div>
+              <span id="pipeDetailClass" class="inline-block rounded-full bg-gold-tint px-3 py-1 font-mono text-xs font-semibold text-brand-gold">
+                SafeSpendNotificationListenerService &amp; SafeSpendSmsReceiver
+              </span>
+              <p id="pipeDetailDesc" class="mt-2.5 text-sm leading-relaxed text-muted">
+                Captures incoming bank SMS (TRAI DLT headers) and UPI app notifications strictly on-device without uploading raw messages to any external server.
+              </p>
+            </div>
+            <span id="pipeDetailMeta" class="mt-3 inline-block shrink-0 font-mono text-xs font-semibold text-ink sm:mt-0">
+              Android API 26–35
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 6-CARD INTERACTIVE BENTO FEATURE GRID ==================== -->
+    <section id="features" class="border-t border-hairline bg-parchment/50 py-20 dark:bg-charcoal/30 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-2xl">
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-gold">Capabilities</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            Crafted for Calm, Precision Budgeting
+          </h2>
+        </div>
+
+        <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+
+          <!-- Bento 1: Dynamic Daily Budget Engine -->
+          <div class="reveal surface-card flex flex-col justify-between rounded-3xl p-6">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-gold-tint px-2.5 py-1 font-mono text-[10px] font-semibold text-brand-gold">BudgetEngine</span>
+                <button id="weekendToggleBtn" type="button" onclick="toggleBentoWeekend()" class="rounded-full border border-hairline px-2.5 py-1 font-mono text-[10px] font-semibold text-ink transition hover:border-gold">
+                  Fri–Sun: <span id="weekendMultLabel" class="text-brand-gold">1.35×</span>
+                </button>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-ink">Dynamic Daily Budget</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Weights weekends higher and recalibrates tomorrow’s limit automatically.</p>
+            </div>
+            <div class="surface-subtle mt-5 grid grid-cols-2 gap-2 rounded-2xl p-3.5 text-center">
+              <div>
+                <p class="text-[10px] text-muted">Mon–Thu Limit</p>
+                <p id="bentoWeekdayLimit" class="mt-0.5 font-mono text-base font-bold text-ink">₹1,370</p>
+              </div>
+              <div class="border-l border-hairline">
+                <p class="text-[10px] text-muted">Fri–Sun Limit</p>
+                <p id="bentoWeekendLimit" class="mt-0.5 font-mono text-base font-bold text-brand-gold">₹1,850</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bento 2: Hardened Spam & OTP Shield -->
+          <div class="reveal surface-card flex flex-col justify-between rounded-3xl p-6" style="transition-delay: 60ms;">
+            <div>
+              <span class="rounded-full bg-terracotta/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-terracotta">NotificationFilter</span>
+              <h3 class="mt-4 text-lg font-bold text-ink">Hardened Spam &amp; OTP Shield</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Drops OTPs, failed debits, and promos before they touch your ledger.</p>
+            </div>
+            <div id="spamFeedBox" class="mt-5 space-y-1.5 font-mono text-[11px]"></div>
+          </div>
+
+          <!-- Bento 3: Dual-Notification Smart Merge -->
+          <div class="reveal surface-card flex flex-col justify-between rounded-3xl p-6" style="transition-delay: 120ms;">
+            <div>
+              <span class="rounded-full bg-gold-tint px-2.5 py-1 font-mono text-[10px] font-semibold text-brand-gold">TransactionMerger</span>
+              <h3 class="mt-4 text-lg font-bold text-ink">Dual-Notification Smart Merge</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Combines GPay &amp; Bank SMS into one enriched record with UPI Ref &amp; A/c Last 4.</p>
+            </div>
+            <div class="mt-5">
+              <div id="mergePreviewBox" class="surface-subtle rounded-2xl p-3 font-mono text-[10px] space-y-1.5">
+                <div class="flex justify-between"><span>1. Google Pay</span><span class="text-ink">₹250 · Starbucks</span></div>
+                <div class="flex justify-between"><span>2. AX-HDFCBK</span><span class="text-ink">₹250 · A/c 4092</span></div>
+              </div>
+              <button id="mergeActionBtn" type="button" onclick="toggleSmartMerge()" class="mt-2.5 w-full rounded-xl bg-obsidian py-2 text-xs font-semibold text-warmwhite transition hover:opacity-90 dark:bg-gold dark:text-obsidian">
+                Merge Alerts
+              </button>
+            </div>
+          </div>
+
+          <!-- Bento 4: Impulse Control Vault -->
+          <div class="reveal surface-card relative flex flex-col justify-between overflow-hidden rounded-3xl p-6">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-gold-tint px-2.5 py-1 font-mono text-[10px] font-semibold text-brand-gold">24h Cooling-Off</span>
+                <span class="font-mono text-xs font-bold text-sage">Saved: <span id="vaultSavedTotal">₹8,400</span></span>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-ink">Impulse Control Vault</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Hold wants for 24 hours before spending.</p>
+            </div>
+            <div class="surface-subtle relative mt-5 rounded-2xl p-3.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold text-ink">Wireless ANC Earbuds</p>
+                  <p class="font-mono text-[10px] text-muted">₹3,499 · Cooling off</p>
+                </div>
+                <span id="vaultTimer" class="font-mono text-xs font-bold text-brand-gold">23:59:18</span>
+              </div>
+              <button id="vaultResistBtn" type="button" onclick="resistImpulse()" class="mt-3 w-full rounded-xl bg-obsidian py-2 text-xs font-semibold text-warmwhite transition hover:bg-gold hover:text-obsidian dark:bg-gold dark:text-obsidian">
+                I Resisted (+₹3,499)
+              </button>
+            </div>
+          </div>
+
+          <!-- Bento 5: Weekday-Aligned Calendar Ledger -->
+          <div class="reveal surface-card flex flex-col justify-between rounded-3xl p-6" style="transition-delay: 60ms;">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-sage/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-sage">Calendar Ledger</span>
+                <span id="bentoCalReadout" class="font-mono text-[10px] font-semibold text-ink">Tap a day</span>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-ink">Status-Colored Days</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Sage (Safe), Gold (Careful), Terracotta (Over).</p>
+            </div>
+            <div id="bentoCalGrid" class="mt-4 grid grid-cols-7 gap-1.5 text-center font-mono text-[10px]"></div>
+          </div>
+
+          <!-- Bento 6: Privacy Vault & Stealth Mode -->
+          <div class="reveal surface-card flex flex-col justify-between rounded-3xl p-6" style="transition-delay: 120ms;">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-gold-tint px-2.5 py-1 font-mono text-[10px] font-semibold text-brand-gold">FLAG_SECURE</span>
+                <button id="stealthBtn" type="button" onclick="toggleStealth()" class="inline-flex items-center gap-1.5 rounded-full border border-hairline px-2.5 py-1 text-[10px] font-semibold text-ink hover:border-gold">
+                  <span>Stealth</span>
+                  <span id="stealthStateLabel" class="font-mono text-muted">OFF</span>
+                </button>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-ink">Privacy Vault &amp; Stealth</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Biometric lock, screenshot blocking &amp; encrypted backups.</p>
+            </div>
+            <div class="mt-5 space-y-2.5">
+              <div class="surface-subtle flex items-center justify-between rounded-xl px-3.5 py-2.5">
+                <span class="text-xs text-muted">Safe Balance</span>
+                <span class="stealth-val stealth-clear font-mono text-sm font-bold text-ink">₹1,420.00</span>
+              </div>
+              <div class="flex gap-2 font-mono text-[10px]">
+                <span class="rounded-lg border border-hairline px-2.5 py-1 text-muted">CSV Export</span>
+                <span class="rounded-lg border border-gold/30 bg-gold-tint px-2.5 py-1 font-semibold text-brand-gold">.enc AES-256-GCM</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. 3-TAB INTERACTIVE PLAYGROUND ==================== -->
+    <section id="playground" class="border-t border-hairline py-20 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal flex flex-col items-start justify-between gap-5 md:flex-row md:items-end">
+          <div>
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-gold">Test SafeSpend Live</p>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Interactive Playground</h2>
+          </div>
+
+          <div class="surface-subtle inline-flex flex-wrap rounded-2xl p-1">
+            <button id="pgTab1" type="button" onclick="switchPgTab(1)" class="rounded-xl bg-obsidian px-4 py-2 text-xs font-semibold text-warmwhite dark:bg-gold dark:text-obsidian">BudgetEngine</button>
+            <button id="pgTab2" type="button" onclick="switchPgTab(2)" class="rounded-xl px-4 py-2 text-xs font-semibold text-muted hover:text-ink">SMS Parser</button>
+            <button id="pgTab3" type="button" onclick="switchPgTab(3)" class="rounded-xl px-4 py-2 text-xs font-semibold text-muted hover:text-ink">5-Screen Showcase</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: LIVE BUDGET ENGINE SIMULATOR -->
+        <div id="pgPanel1" class="mt-10 grid gap-6 lg:grid-cols-12">
+          <div class="surface-card rounded-3xl p-6 sm:p-8 lg:col-span-7">
+            <div class="space-y-4">
+              <div>
+                <div class="mb-1 flex justify-between text-xs"><label for="simIncome" class="font-semibold text-ink">Monthly Income</label><span id="simIncomeOut" class="font-mono font-bold text-ink">₹75,000</span></div>
+                <input id="simIncome" type="range" min="15000" max="250000" step="1000" value="75000" class="w-full" />
+              </div>
+              <div>
+                <div class="mb-1 flex justify-between text-xs"><label for="simFixed" class="font-semibold text-ink">Fixed Expenses</label><span id="simFixedOut" class="font-mono font-bold text-ink">₹25,000</span></div>
+                <input id="simFixed" type="range" min="0" max="150000" step="1000" value="25000" class="w-full" />
+              </div>
+              <div>
+                <div class="mb-1 flex justify-between text-xs"><label for="simSavings" class="font-semibold text-ink">Savings Goal</label><span id="simSavingsOut" class="font-mono font-bold text-sage">₹20,000</span></div>
+                <input id="simSavings" type="range" min="0" max="120000" step="1000" value="20000" class="w-full" />
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <div class="mb-1 flex justify-between text-xs"><label for="simWeekend" class="font-semibold text-ink">Weekend Multiplier</label><span id="simWeekendOut" class="font-mono font-bold text-brand-gold">1.35×</span></div>
+                  <input id="simWeekend" type="range" min="1.0" max="2.0" step="0.05" value="1.35" class="w-full" />
+                </div>
+                <div>
+                  <div class="mb-1 flex justify-between text-xs"><label for="simCap" class="font-semibold text-ink">Optional Daily Cap</label><span id="simCapOut" class="font-mono font-bold text-muted">None</span></div>
+                  <input id="simCap" type="range" min="0" max="4000" step="100" value="0" class="w-full" />
+                </div>
+              </div>
+              <div class="border-t border-hairline pt-3">
+                <div class="mb-1 flex justify-between text-xs"><label for="simSpent" class="font-semibold text-ink">Spent Today</label><span id="simSpentOut" class="font-mono font-bold text-ink">₹250</span></div>
+                <input id="simSpent" type="range" min="0" max="4000" step="50" value="250" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">Live Recalculation</span>
+              <span id="simStatusBadge" class="rounded-full bg-sage/15 px-3 py-1 font-mono text-xs font-bold text-sage">SAFE</span>
+            </div>
+
+            <div class="relative mx-auto my-4 flex h-44 w-44 items-center justify-center">
+              <svg class="h-full w-full -rotate-90" viewBox="0 0 160 160">
+                <circle cx="80" cy="80" r="64" fill="none" stroke="currentColor" class="text-obsidian/10 dark:text-warmwhite/10" stroke-width="11" />
+                <circle id="simRing" class="gauge-ring" cx="80" cy="80" r="64" fill="none" stroke="#2E7D5B" stroke-width="11" stroke-linecap="round" stroke-dasharray="402.12" stroke-dashoffset="110" />
+              </svg>
+              <div class="absolute text-center">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Safe Today</p>
+                <p id="simSafeVal" class="font-mono text-2xl font-extrabold text-ink">₹627</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="surface-subtle rounded-xl p-3">
+                <p class="text-[10px] text-muted">Tomorrow Limit</p>
+                <p id="simTomVal" class="mt-0.5 font-mono font-bold text-sage">₹896</p>
+              </div>
+              <div class="surface-subtle rounded-xl p-3">
+                <p class="text-[10px] text-muted">Weekend Pot</p>
+                <p id="simWkndVal" class="mt-0.5 font-mono font-bold text-brand-gold">₹3,629</p>
+              </div>
+              <div class="surface-subtle col-span-2 flex items-center justify-between rounded-xl p-3">
+                <span class="text-[10px] text-muted">Month-End Projected Savings</span>
+                <span id="simProjVal" class="font-mono font-bold text-sage">₹20,627</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ON-DEVICE SMS & NOTIFICATION PARSER -->
+        <div id="pgPanel2" class="mt-10 hidden grid gap-6 lg:grid-cols-12">
+          <div class="surface-card rounded-3xl p-6 sm:p-8 lg:col-span-6">
+            <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">Sample Presets</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button type="button" onclick="loadSmsPreset(0)" class="rounded-full border border-hairline px-3 py-1.5 text-xs font-semibold text-ink hover:border-gold">HDFC UPI Debit</button>
+              <button type="button" onclick="loadSmsPreset(1)" class="rounded-full border border-hairline px-3 py-1.5 text-xs font-semibold text-ink hover:border-gold">Google Pay Coffee</button>
+              <button type="button" onclick="loadSmsPreset(2)" class="rounded-full border border-sage/30 bg-sage/10 px-3 py-1.5 text-xs font-semibold text-sage">ICICI Refund</button>
+              <button type="button" onclick="loadSmsPreset(3)" class="rounded-full border border-terracotta/30 bg-terracotta/10 px-3 py-1.5 text-xs font-semibold text-terracotta">OTP Spam Blocked</button>
+              <button type="button" onclick="loadSmsPreset(4)" class="rounded-full border border-terracotta/30 bg-terracotta/10 px-3 py-1.5 text-xs font-semibold text-terracotta">Promo Offer Blocked</button>
+            </div>
+            <label for="smsBox" class="mt-5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">Raw SMS / Notification Input</label>
+            <textarea id="smsBox" rows="4" oninput="runSmsParser()" class="surface-subtle mt-2 w-full rounded-2xl p-4 font-mono text-xs leading-relaxed text-ink focus:border-gold focus:outline-none"></textarea>
+          </div>
+
+          <div class="surface-card rounded-3xl p-6 sm:p-8 lg:col-span-6">
+            <div class="flex items-center justify-between border-b border-hairline pb-3.5">
+              <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">BankParsers.kt Output</span>
+              <span id="smsVerdictPill" class="rounded-full bg-sage/15 px-3 py-1 font-mono text-xs font-bold text-sage">CONFIRMED</span>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-2.5 font-mono text-xs">
+              <div class="surface-subtle rounded-xl p-3"><p class="font-sans text-[10px] text-muted">Amount (₹ / Paise)</p><p id="smsAmt" class="mt-1 font-bold text-ink">—</p></div>
+              <div class="surface-subtle rounded-xl p-3"><p class="font-sans text-[10px] text-muted">Type</p><p id="smsType" class="mt-1 font-bold text-ink">—</p></div>
+              <div class="surface-subtle rounded-xl p-3"><p class="font-sans text-[10px] text-muted">Merchant</p><p id="smsMerch" class="mt-1 truncate font-bold text-ink">—</p></div>
+              <div class="surface-subtle rounded-xl p-3"><p class="font-sans text-[10px] text-muted">Category</p><p id="smsCat" class="mt-1 font-bold text-brand-gold">—</p></div>
+              <div class="surface-subtle rounded-xl p-3"><p class="font-sans text-[10px] text-muted">Account Last 4</p><p id="smsAcc" class="mt-1 font-bold text-ink">—</p></div>
+              <div class="surface-subtle rounded-xl p-3"><p class="font-sans text-[10px] text-muted">UPI Ref</p><p id="smsRef" class="mt-1 truncate font-bold text-ink">—</p></div>
+            </div>
+            <p id="smsNote" class="surface-subtle mt-3.5 rounded-xl px-3.5 py-2.5 text-xs text-muted"></p>
+          </div>
+        </div>
+
+        <!-- TAB 3: INTERACTIVE 5-SCREEN APP SHOWCASE -->
+        <div id="pgPanel3" class="mt-10 hidden flex flex-col items-center">
+          <div class="w-full max-w-[340px] rounded-[2.6rem] border-[6px] border-obsidian bg-white p-4 shadow-2xl dark:border-[#2A2925] dark:bg-charcoal">
+            <div class="mb-3 flex items-center justify-between px-2 font-mono text-[10px] text-muted">
+              <span>9:41</span>
+              <span class="font-semibold text-brand-gold">SafeSpend M3</span>
+              <span>5G</span>
+            </div>
+
+            <div id="appScreenCanvas" class="min-h-[340px] screen-in"></div>
+
+            <div class="mt-4 grid grid-cols-5 gap-1 border-t border-hairline pt-2.5 text-center text-[10px] font-semibold">
+              <button type="button" onclick="renderAppScreen('home', this)" class="app-nav-btn rounded-lg py-1.5 text-brand-gold bg-gold-tint">Home</button>
+              <button type="button" onclick="renderAppScreen('review', this)" class="app-nav-btn rounded-lg py-1.5 text-muted hover:text-ink">Review</button>
+              <button type="button" onclick="renderAppScreen('calendar', this)" class="app-nav-btn rounded-lg py-1.5 text-muted hover:text-ink">Calendar</button>
+              <button type="button" onclick="renderAppScreen('insights', this)" class="app-nav-btn rounded-lg py-1.5 text-muted hover:text-ink">Insights</button>
+              <button type="button" onclick="renderAppScreen('settings', this)" class="app-nav-btn rounded-lg py-1.5 text-muted hover:text-ink">Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. DEDICATED APK DOWNLOAD & SPECS SECTION ==================== -->
+    <section id="download" class="border-t border-hairline bg-parchment/50 py-20 dark:bg-charcoal/30 sm:py-24">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal surface-card rounded-[2rem] p-8 text-center shadow-xl sm:p-12">
+          <div class="mx-auto flex justify-center">
+            <svg class="h-14 w-14" viewBox="0 0 100 108" fill="none" aria-hidden="true">
+              <path class="logo-ink-fill" d="M50 6C42 13 27 18 15 19V42C15 51 20 57 31 61L52 68C58 70 60 74 58 78C56 81 51 82 45 80L31 74L28 81L44 87C55 91 65 86 67 77C69 68 63 61 54 58L33 51C26 49 23 45 23 39V26C33 25 43 21 50 15C57 21 67 25 77 26V42L85 45V19C73 18 58 13 50 6Z" />
+              <path fill="url(#safeSpendGoldGrad)" d="M47 31C39 31 34 37 35 44C36 50 42 54 51 57L69 63C74 65 76 69 75 74C73 82 61 91 50 96C39 91 28 82 25 72L16 68C20 84 35 97 50 104C65 97 81 84 84 68C86 60 80 54 71 51L52 44C47 42 44 40 44 38C44 36 46 34 49 34C49 33 48 31 47 31Z" />
+            </svg>
+          </div>
+
+          <h2 class="mt-4 text-3xl font-extrabold tracking-tight text-ink">
+            Download <span class="text-ink">Safe</span><span class="text-brand-gold">Spend</span> for Android
+          </h2>
+          <p class="mt-2 font-mono text-xs text-muted">
+            fiffy.com.app · <span data-apk-version>v1.0.0</span> · <span data-apk-size>48 MB</span> · Android 8.0+ (API 26–35) · Built by Harsh Raj
+          </p>
+
+          <!-- Tech Stack Pills -->
+          <div class="mt-5 flex flex-wrap justify-center gap-2 font-mono text-[11px]">
+            <span class="surface-subtle rounded-full px-3 py-1 text-ink">Kotlin 2.2.10</span>
+            <span class="surface-subtle rounded-full px-3 py-1 text-ink">Jetpack Compose</span>
+            <span class="surface-subtle rounded-full px-3 py-1 text-ink">Room 2.7.0</span>
+            <span class="surface-subtle rounded-full px-3 py-1 text-ink">WorkManager</span>
+          </div>
+
+          <!-- Primary Download Button -->
+          <div class="mt-7">
+            <button type="button" onclick="openDownloadModal()" class="btn-shimmer inline-flex items-center gap-2.5 rounded-full bg-obsidian px-8 py-4 text-sm font-semibold text-warmwhite shadow-lg transition hover:-translate-y-0.5 dark:bg-gold dark:text-obsidian">
+              <svg class="h-4 w-4 text-gold-light dark:text-obsidian" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download SafeSpend-v1.0.0.apk (<span data-apk-size>48 MB</span>)</span>
+            </button>
+          </div>
+
+          <!-- SHA-256 Verification Badge -->
+          <div class="surface-subtle mx-auto mt-6 flex max-w-lg items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left font-mono text-[11px]">
+            <span class="truncate text-muted"><strong class="text-ink">SHA-256:</strong> <span id="inlineSha" data-sha256>104f8cd3554ad53ef26b8f01f74ad8ac69f0212c017e72965b4f71e8054a20a4</span></span>
+            <button type="button" onclick="copySha('inlineSha', this)" class="shrink-0 rounded-lg border border-hairline bg-white px-2.5 py-1 text-[10px] font-semibold text-ink hover:border-gold dark:bg-charcoal">Copy</button>
+          </div>
+
+          <!-- 3-Step Android Install Guide -->
+          <div class="mt-8 grid gap-4 text-left sm:grid-cols-3">
+            <div class="surface-subtle rounded-2xl p-4">
+              <span class="font-mono text-xs font-bold text-brand-gold">01</span>
+              <p class="mt-1 text-sm font-bold text-ink">Download APK</p>
+              <p class="mt-0.5 text-xs text-muted">Save the v1.0.0 APK directly to your Android phone.</p>
+            </div>
+            <div class="surface-subtle rounded-2xl p-4">
+              <span class="font-mono text-xs font-bold text-brand-gold">02</span>
+              <p class="mt-1 text-sm font-bold text-ink">Allow Install</p>
+              <p class="mt-0.5 text-xs text-muted">Tap the file and enable "Install unknown apps" if prompted.</p>
+            </div>
+            <div class="surface-subtle rounded-2xl p-4">
+              <span class="font-mono text-xs font-bold text-brand-gold">03</span>
+              <p class="mt-1 text-sm font-bold text-ink">Enable Auto-Track</p>
+              <p class="mt-0.5 text-xs text-muted">Grant Notification &amp; SMS access during 3-step onboarding.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 9. MINIMAL EDITORIAL FOOTER ==================== -->
+  <footer class="border-t border-hairline py-10">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center sm:px-6 md:flex-row md:text-left lg:px-8">
+      <div class="flex items-center gap-3">
+        <svg class="h-8 w-8" viewBox="0 0 100 108" fill="none" aria-hidden="true">
+          <path class="logo-ink-fill" d="M50 6C42 13 27 18 15 19V42C15 51 20 57 31 61L52 68C58 70 60 74 58 78C56 81 51 82 45 80L31 74L28 81L44 87C55 91 65 86 67 77C69 68 63 61 54 58L33 51C26 49 23 45 23 39V26C33 25 43 21 50 15C57 21 67 25 77 26V42L85 45V19C73 18 58 13 50 6Z" />
+          <path fill="url(#safeSpendGoldGrad)" d="M47 31C39 31 34 37 35 44C36 50 42 54 51 57L69 63C74 65 76 69 75 74C73 82 61 91 50 96C39 91 28 82 25 72L16 68C20 84 35 97 50 104C65 97 81 84 84 68C86 60 80 54 71 51L52 44C47 42 44 40 44 38C44 36 46 34 49 34C49 33 48 31 47 31Z" />
+        </svg>
+        <div>
+          <p class="text-sm font-extrabold"><span class="text-ink">Safe</span><span class="text-brand-gold">Spend</span> <span class="font-mono text-[10px] font-normal uppercase tracking-widest text-muted">— Daily Budget Engine</span></p>
+          <p class="text-xs text-muted">Built by <span class="font-semibold text-ink">Harsh Raj</span> · 100% On-Device Privacy</p>
+        </div>
+      </div>
+      <p class="font-mono text-[11px] text-muted">Package: fiffy.com.app · Zero Ads · No Data Sold</p>
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING STICKY DOWNLOAD PILL ==================== -->
+  <button id="floatingPill" type="button" onclick="openDownloadModal()" class="btn-shimmer pointer-events-none fixed bottom-5 right-5 z-40 inline-flex translate-y-20 items-center gap-2 rounded-full bg-obsidian px-5 py-3 text-xs font-semibold text-warmwhite opacity-0 shadow-2xl transition-all duration-300 dark:bg-gold dark:text-obsidian">
+    <svg class="h-3.5 w-3.5 text-gold-light dark:text-obsidian" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span>Download SafeSpend APK</span>
+  </button>
+
+  <!-- ==================== APK DOWNLOAD MODAL ==================== -->
+  <div id="downloadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian/65 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="surface-card relative w-full max-w-md rounded-3xl p-6 shadow-2xl sm:p-7">
+      <button type="button" onclick="closeDownloadModal()" aria-label="Close modal" class="absolute right-4 top-4 rounded-full p-2 text-muted hover:bg-gold-tint hover:text-ink">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <div class="flex items-center gap-3">
+        <svg class="h-9 w-9" viewBox="0 0 100 108" fill="none" aria-hidden="true">
+          <path class="logo-ink-fill" d="M50 6C42 13 27 18 15 19V42C15 51 20 57 31 61L52 68C58 70 60 74 58 78C56 81 51 82 45 80L31 74L28 81L44 87C55 91 65 86 67 77C69 68 63 61 54 58L33 51C26 49 23 45 23 39V26C33 25 43 21 50 15C57 21 67 25 77 26V42L85 45V19C73 18 58 13 50 6Z" />
+          <path fill="url(#safeSpendGoldGrad)" d="M47 31C39 31 34 37 35 44C36 50 42 54 51 57L69 63C74 65 76 69 75 74C73 82 61 91 50 96C39 91 28 82 25 72L16 68C20 84 35 97 50 104C65 97 81 84 84 68C86 60 80 54 71 51L52 44C47 42 44 40 44 38C44 36 46 34 49 34C49 33 48 31 47 31Z" />
+        </svg>
+        <div>
+          <h3 id="modalTitle" class="text-base font-extrabold text-ink">Download SafeSpend APK</h3>
+          <p class="font-mono text-[11px] text-muted" data-apk-meta>SafeSpend-v1.0.0.apk · 48 MB · fiffy.com.app</p>
+        </div>
+      </div>
+
+      <div class="surface-subtle mt-4 space-y-1.5 rounded-2xl p-3.5 text-xs text-muted">
+        <p class="font-semibold text-ink">Install Checklist:</p>
+        <p>1. Android 8.0+ (API 26–35) required.</p>
+        <p>2. Allow "Install unknown apps" when prompted.</p>
+        <p>3. Enable Notification &amp; SMS access in onboarding.</p>
+      </div>
+
+      <div class="surface-subtle mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2 font-mono text-[10px]">
+        <span class="truncate text-muted"><strong class="text-ink">SHA-256:</strong> <span id="modalSha" data-sha256>104f8cd3554ad53ef26b8f01f74ad8ac69f0212c017e72965b4f71e8054a20a4</span></span>
+        <button type="button" onclick="copySha('modalSha', this)" class="shrink-0 rounded-lg border border-hairline bg-white px-2 py-0.5 text-[10px] font-semibold text-ink hover:border-gold dark:bg-charcoal">Copy</button>
+      </div>
+
+      <div id="modalProgressWrap" class="mt-4 hidden">
+        <div class="mb-1 flex justify-between font-mono text-xs">
+          <span id="modalProgressTxt" class="font-semibold text-brand-gold">Starting download…</span>
+          <span id="modalProgressPct" class="text-muted">0%</span>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-obsidian/10 dark:bg-warmwhite/10">
+          <div id="modalProgressBar" class="h-full w-0 rounded-full bg-gold transition-all duration-200"></div>
+        </div>
+      </div>
+
+      <a id="modalDlBtn" data-apk-link href="./downloads/app-debug.apk" download="SafeSpend-v1.0.0.apk" onclick="handleApkDownloadClick()" class="btn-shimmer mt-5 block w-full rounded-full bg-obsidian py-3 text-center text-sm font-semibold text-warmwhite transition hover:opacity-95 dark:bg-gold dark:text-obsidian">
+        Start Direct APK Download (48 MB)
+      </a>
+    </div>
+  </div>
+
+  <!-- Application Scripts (order matters: config -> data -> main) -->
+  <script src="./assets/js/config.js"></script>
+  <script src="./assets/js/data.js"></script>
+  <script src="./assets/js/main.js"></script>
+</body>
+</html>

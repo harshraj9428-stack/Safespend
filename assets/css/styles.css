@@ -1,0 +1,286 @@
+/* ==========================================================================
+   SafeSpend — Design Tokens, Theme Modes & Interactive Styles
+   ========================================================================== */
+
+:root {
+  --bg-page: #F7F6F2;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #EFECE4;
+  --ink-primary: #141413;
+  --ink-muted: #5C5A55;
+  --gold: #C89B2B;
+  --gold-tint: rgba(200, 155, 43, 0.10);
+  --border-hairline: rgba(20, 20, 19, 0.09);
+  --logo-ink: #141413;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.dark {
+  --bg-page: #0D0D0C;
+  --bg-card: #151513;
+  --bg-subtle: #1D1C19;
+  --ink-primary: #F5F4EF;
+  --ink-muted: #A6A39B;
+  --gold: #D9AE42;
+  --gold-tint: rgba(217, 174, 66, 0.12);
+  --border-hairline: rgba(245, 244, 239, 0.10);
+  --logo-ink: #F5F4EF;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Surfaces & Semantic Utilities */
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.3s var(--ease-expo), box-shadow 0.3s var(--ease-expo);
+}
+
+.surface-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.border-hairline {
+  border-color: var(--border-hairline);
+}
+
+.text-ink { color: var(--ink-primary); }
+.text-muted { color: var(--ink-muted); }
+.text-brand-gold { color: var(--gold); }
+.bg-gold-tint { background-color: var(--gold-tint); }
+.logo-ink-fill { fill: var(--logo-ink); transition: fill 0.35s ease; }
+
+/* Top Gold Scroll Progress Hairline */
+#scrollProgress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0%;
+  z-index: 60;
+  background: linear-gradient(90deg, #966F17, #C89B2B, #E3BE59);
+  transition: width 0.08s linear;
+}
+
+/* Architectural Dot Grid & Warm Gold Aura */
+.hero-grid {
+  background-image: radial-gradient(var(--border-hairline) 1.25px, transparent 1.25px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 42%, #000 45%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 42%, #000 45%, transparent 100%);
+}
+
+@keyframes auraFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(24px, -18px) scale(1.06); }
+}
+
+.gold-aura {
+  background: radial-gradient(circle, rgba(200, 155, 43, 0.22) 0%, rgba(200, 155, 43, 0.05) 45%, transparent 72%);
+  animation: auraFloat 14s ease-in-out infinite;
+}
+
+/* Satin Gold Text Shimmer */
+@keyframes goldShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.text-gold-gradient {
+  background: linear-gradient(110deg, #9E7519 0%, #C89B2B 35%, #E3BE59 52%, #C89B2B 70%, #9E7519 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShimmer 6s ease-in-out infinite;
+}
+
+/* Shimmer Hover Button */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(227, 190, 89, 0.35), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.65s var(--ease-expo);
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  left: 165%;
+}
+
+/* 3D Phone Tilt */
+.phone-stage { perspective: 1150px; }
+
+.phone-card {
+  transform-style: preserve-3d;
+  transition: transform 0.22s var(--ease-expo);
+  will-change: transform;
+}
+
+/* Floating Parallax Notification Cards */
+@keyframes floatY1 {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes floatY2 {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(8px); }
+}
+
+.float-card-1 { animation: floatY1 5.6s ease-in-out infinite; }
+.float-card-2 { animation: floatY2 6.4s ease-in-out infinite 0.7s; }
+.float-card-3 { animation: floatY1 7.1s ease-in-out infinite 1.3s; }
+
+/* Dual-Row Infinite Marquee */
+@keyframes marqueeLeft {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes marqueeRight {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 38s linear infinite;
+}
+
+.marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marqueeRight 40s linear infinite;
+}
+
+.marquee-mask:hover .marquee-left,
+.marquee-mask:hover .marquee-right {
+  animation-play-state: paused;
+}
+
+/* Pipeline Animated Gold Pulse */
+@keyframes pipePulse {
+  0% { left: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+.pipe-light {
+  position: absolute;
+  top: 50%;
+  width: 54px;
+  height: 3px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(90deg, transparent, #E3BE59, #C89B2B, transparent);
+  box-shadow: 0 0 12px rgba(200, 155, 43, 0.85);
+  animation: pipePulse 3.6s linear infinite;
+}
+
+/* Scroll Reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s var(--ease-expo), transform 0.65s var(--ease-expo);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Gauge Ring Transition */
+.gauge-ring {
+  transition: stroke-dashoffset 0.65s var(--ease-expo), stroke 0.35s ease;
+}
+
+/* Custom Range Slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border-hairline);
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2.5px solid var(--bg-card);
+  box-shadow: 0 2px 6px rgba(20, 20, 19, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+/* Stealth Mode Blur */
+.stealth-blur { filter: blur(7px); user-select: none; transition: filter 0.3s ease; }
+.stealth-clear { filter: blur(0); transition: filter 0.3s ease; }
+
+/* Gold Particle Burst for Impulse Vault */
+@keyframes goldBurst {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+}
+
+.gold-particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #E3BE59;
+  pointer-events: none;
+  animation: goldBurst 0.7s var(--ease-expo) forwards;
+}
+
+/* Screen Switch Animation */
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.screen-in { animation: screenIn 0.3s var(--ease-expo); }
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
